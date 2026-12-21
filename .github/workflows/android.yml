@@ -1,0 +1,69 @@
+name: Build Android APK
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'android/**', 'package.json', 'package-lock.json', 'capacitor.config.json', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: android
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install and sync web app into Android
+        run: |
+          npm ci
+          npm run build:web
+          npx cap sync android
+      - name: Prepare signing key (if set up)
+        env:
+          KS_B64: ${{ secrets.LW_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/lumenworks.jks"
+            echo "LW_KEYSTORE=$RUNNER_TEMP/lumenworks.jks" >> "$GITHUB_ENV"
+            echo "SIGNED=1" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No LW_KEYSTORE_BASE64 secret, building a debug-signed APK. Updates will need an uninstall first."
+          fi
+      - name: Build APK
+        env:
+          LW_KEYSTORE_PASSWORD: ${{ secrets.LW_KEYSTORE_PASSWORD }}
+          LW_KEY_ALIAS: ${{ secrets.LW_KEY_ALIAS }}
+          LW_KEY_PASSWORD: ${{ secrets.LW_KEY_PASSWORD }}
+        run: |
+          cd android
+          chmod +x gradlew
+          if [ "$SIGNED" = "1" ]; then
+            ./gradlew --no-daemon assembleRelease
+            cp app/build/outputs/apk/release/app-release.apk "../lumenworks-1.0.${GITHUB_RUN_NUMBER}.apk"
+            echo "Signing: release key"
+          else
+            ./gradlew --no-daemon assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk "../lumenworks-1.0.${GITHUB_RUN_NUMBER}-debug.apk"
+            echo "Signing: debug key"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lumenworks-apk
+          path: lumenworks-*.apk
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "android-${GITHUB_RUN_NUMBER}" lumenworks-*.apk \
+            --title "lumenworks Android 1.0.${GITHUB_RUN_NUMBER}" \
+            --notes "Built from ${GITHUB_SHA::7}. Download the APK below and open it on your phone to install." \
+            --latest

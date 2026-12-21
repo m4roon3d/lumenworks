@@ -1,0 +1,6 @@
+{
+  "appId": "com.m4roon3d.lumenworks",
+  "appName": "lumenworks",
+  "webDir": "www",
+  "android": { "allowMixedContent": false, "captureInput": true }
+}

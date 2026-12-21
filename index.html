@@ -1372,7 +1372,17 @@ function modal(h){$('#mbox').innerHTML=h;$('#modal').classList.add('on')}
 function closeModal(){if(exporting)return;$('#modal').classList.remove('on')}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.dataset.act==='close')closeModal()});
 let DL=null;(async()=>{try{if(window.claude&&window.claude.use)DL=await window.claude.use('downloads')}catch(e){}})();
+const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const plug=n=>NATIVE&&window.Capacitor.Plugins?window.Capacitor.Plugins[n]:null;
+async function nativeSave(name,blob){const FS=plug('Filesystem'),SH=plug('Share');if(!FS)return false;
+  const b64=part=>new Promise((r,j)=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]||'');fr.onerror=j;fr.readAsDataURL(part)});
+  const CH=3*1024*1024,write=async(dir,path)=>{let first=true;for(let o=0;o<blob.size||first;o+=CH){const d=await b64(blob.slice(o,o+CH));if(first){await FS.writeFile({path,data:d,directory:dir,recursive:true});first=false}else await FS.appendFile({path,data:d,directory:dir})}return(await FS.getUri({path,directory:dir})).uri};
+  let uri=null;toast('Saving '+name+'…');
+  try{uri=await write('DOCUMENTS','lumenworks/'+name);toast('Saved to Documents/lumenworks/'+name)}catch(e){try{uri=await write('CACHE',name)}catch(x){toast('Could not save '+name);return true}}
+  try{if(SH)await SH.share({title:name,files:[uri],dialogTitle:'Save or share '+name})}catch(e){}
+  return true}
 async function saveFile(name,blob){
+  if(NATIVE&&await nativeSave(name,blob))return;
   if(DL){try{await DL.save({filename:name,data:blob});toast('Saved '+name)}catch(e){const c=e&&e.code;toast(c==='declined'?'Save cancelled':c==='host_unavailable'?'This app can’t save files — open the page in Chrome to save':'Could not save the file')}return}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Downloading '+name)}catch(e){toast('Saving is blocked here')}
 }
@@ -1395,16 +1405,16 @@ function openExport(){
 async function startExport(){
   exMime=pickMime();if(!exMime)return;ensureAudio();try{if(AC&&AC.state==='suspended')await AC.resume()}catch(e){}
   const scale=+$('#exres').value,br=+$('#exq').value,fps=+$('#exfps').value,io=$('#exrange')&&$('#exrange').value==='io';exStart=io?P.inP:0;exEnd=io?P.outP:total();
-  $('#exbtns').innerHTML='<button id="excancel">Cancel export</button>';$('#excancel').onclick=()=>{exporting=false;playing=false;try{rec.onstop=null;rec.stop()}catch(e){}sizeCanvas();syncMedia();queueRender();setPlayIcon();closeModal();toast('Export cancelled')};
+  $('#exbtns').innerHTML='<button id="excancel">Cancel export</button>';$('#excancel').onclick=()=>{exporting=false;try{const K=plug('KeepAwake');K&&K.allowSleep()}catch(x){}playing=false;try{rec.onstop=null;rec.stop()}catch(e){}sizeCanvas();syncMedia();queueRender();setPlayIcon();closeModal();toast('Export cancelled')};
   sel=null;multi.clear();renderInspector();sizeCanvas(scale);T=exStart;syncMedia();render();await sleep(600);syncMedia();render();
   const tracks=[...cv.captureStream(fps).getVideoTracks()];if(recDest)tracks.push(...recDest.stream.getAudioTracks());
   try{rec=new MediaRecorder(new MediaStream(tracks),{mimeType:exMime,videoBitsPerSecond:br,audioBitsPerSecond:192000})}catch(e){sizeCanvas();toast('This browser cannot record video');return}
   chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};rec.onstop=onExported;
-  exporting=true;rec.start(250);playing=true;last=performance.now();setPlayIcon();requestAnimationFrame(tick);
+  exporting=true;try{const K=plug('KeepAwake');K&&K.keepAwake()}catch(x){}rec.start(250);playing=true;last=performance.now();setPlayIcon();requestAnimationFrame(tick);
 }
 function finishExport(){setTimeout(()=>{try{rec.stop()}catch(e){}},250)}
 function onExported(){
-  exporting=false;sizeCanvas();queueRender();exBlob=new Blob(chunks,{type:exMime.split(';')[0]});const ext=exMime.startsWith('video/mp4')?'mp4':'webm',name=(P.name||'lumenworks').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')+'.'+ext;
+  exporting=false;try{const K=plug('KeepAwake');K&&K.allowSleep()}catch(x){}sizeCanvas();queueRender();exBlob=new Blob(chunks,{type:exMime.split(';')[0]});const ext=exMime.startsWith('video/mp4')?'mp4':'webm',name=(P.name||'lumenworks').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')+'.'+ext;
   $('#exbar').style.width='100%';$('#exout').innerHTML=`<p class="note">Done · ${(exBlob.size/1048576).toFixed(1)} MB ${ext.toUpperCase()}</p><video controls playsinline src="${URL.createObjectURL(exBlob)}"></video>`;
   $('#exbtns').innerHTML='<button data-act="close">Close</button><button class="pri" id="exsave">Save video</button>';$('#exsave').onclick=()=>saveFile(name,exBlob);
 }
