@@ -41,7 +41,7 @@ header .sp{flex:1}
 @media (max-width:899px){#pname,#saved,.hide-m{display:none}.logo span{display:none}}
 </style>
 <header>
-  <div class="logo"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#ff5a3c"/><circle cx="16" cy="16" r="7" fill="#0e0f12"/><path d="M16 2v5M16 25v5M2 16h5M25 16h5" stroke="#0e0f12" stroke-width="2.4"/><circle cx="18.6" cy="13.4" r="2.2" fill="#ffd166"/></svg><span>lumenworks</span></div>
+  <div class="logo"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1e2128"/><path d="M7.5 8.5v15l11.5-7.5z" fill="#ff5a3c" stroke="#ff5a3c" stroke-width="1.5" stroke-linejoin="round"/><path d="M20.6 14.6l6.2-4.6M21.2 16h6.8M20.6 17.4l6.2 4.6" stroke-width="2.4" stroke-linecap="round"/><path d="M20.6 14.6l6.2-4.6" stroke="#ffd166" stroke-width="2.4" stroke-linecap="round"/><path d="M21.2 16h6.8" stroke="#2ec4b6" stroke-width="2.4" stroke-linecap="round"/><path d="M20.6 17.4l6.2 4.6" stroke="#ff9e7d" stroke-width="2.4" stroke-linecap="round"/></svg><span>lumenworks</span></div>
   <input id="pname" type="text" aria-label="Project name" value="Untitled reel">
   <select id="aspect" aria-label="Aspect ratio"><option value="9:16">9:16 Reels · Shorts</option><option value="16:9">16:9 YouTube</option><option value="1:1">1:1 Square</option><option value="4:5">4:5 Feed</option><option value="21:9">21:9 Cinematic</option><option value="4:3">4:3 Classic</option></select>
   <span class="sp"></span>
@@ -60,7 +60,7 @@ header .sp{flex:1}
 #viewer{grid-area:1/2;display:flex;flex-direction:column;background:#08090b}
 #tl{grid-area:2/1/3/4;border-top:1px solid var(--line);background:var(--p1);display:flex;flex-direction:column}
 .tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--line);flex:none}
-.tabs button{flex:none;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 10px;color:var(--mute);font-weight:600;font-size:13px}
+.tabs button{flex:1 1 0;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 10px;color:var(--mute);font-weight:600;font-size:13px}
 .tabs button.on{color:var(--ink);border-bottom-color:var(--acc)}
 .panes{flex:1;overflow:auto;padding:12px}
 .pane{display:none}.pane.on{display:block}
@@ -83,9 +83,10 @@ nav#bnav{display:none}
 <aside id="left">
   <div class="sheethead"><span id="sheetTitle">Media</span><button class="ib" data-close>✕</button></div>
   <div class="tabs" id="tabs">
-    <button data-tab="media" class="on">Media</button><button data-tab="tpl">Templates</button><button data-tab="mg">Graphics</button><button data-tab="text">Text</button><button data-tab="cap">Captions</button><button data-tab="fx">Effects</button><button data-tab="trn">Transitions</button><button data-tab="audio">Audio</button><button data-tab="chap">Chapters</button>
+    <button data-tab="import" class="on">Import</button><button data-tab="create">Create</button><button data-tab="style">Style</button><button data-tab="audio">Audio</button>
   </div>
   <div class="panes">
+  <div class="chips" id="subtabs" hidden></div>
 
 <style>
 .drop{border:1.5px dashed #3a404c;border-radius:12px;padding:14px;text-align:center;color:var(--mute);margin-bottom:12px}
@@ -110,6 +111,7 @@ nav#bnav{display:none}
 </div>
 
 <style>
+#subtabs{margin-bottom:12px}#subtabs[hidden]{display:none}
 .chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px}
 .chips button{flex:none;border-radius:99px;padding:4px 12px;min-height:30px;font-size:12px}
 .chips button.on{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -162,9 +164,8 @@ nav#bnav{display:none}
   <button class="pri" id="capGo" style="width:100%;margin-top:6px">Create captions</button>
   <button id="capRestyle" style="width:100%;margin-top:8px">Restyle existing captions</button>
   <p class="hint">Plain text is split into short captions and timed across the range, longer phrases staying on screen longer. SRT and VTT files keep their exact timings. Tap any caption on the timeline to edit it.</p>
-  <h4>Export subtitles</h4>
-  <div class="grid2"><button id="capCopySrt">Copy as SRT</button><button id="capSaveSrt">Save SRT (.txt)</button></div>
-  <p class="hint">For YouTube or other platforms that take subtitle files. Saved as .txt; rename it to .srt if the site asks for that.</p>
+  <div id="subSec"><p class="hint" style="margin-top:0">Exports every caption made in the Captions tab with its timing, for YouTube or other sites that take subtitle files. Saved as .txt; rename it to .srt if the site asks for that.</p>
+  <div class="grid2"><button id="capCopySrt">Copy as SRT</button><button id="capSaveSrt">Save SRT (.txt)</button></div></div>
   <input type="file" id="capIn" accept=".srt,.vtt,text/plain,text/vtt" hidden>
 </div>
 
@@ -205,7 +206,7 @@ h4{margin:14px 0 8px;font-size:12px;color:var(--mute);font-weight:600}
 .chr input{font-size:14px}
 #chapOut{width:100%;font:12px/1.5 "Space Grotesk",monospace;resize:vertical}
 </style>
-<div class="pane" data-p="chap">
+<div id="chapSec">
   <button class="pri" id="bChapAdd" style="width:100%">+ Add chapter at playhead</button>
   <div id="chapList"></div>
   <h4>YouTube chapters</h4>
@@ -263,6 +264,7 @@ h4{margin:14px 0 8px;font-size:12px;color:var(--mute);font-weight:600}
 <style>
 .ih{display:flex;justify-content:space-between;align-items:baseline;padding:12px 12px 6px}
 .ih b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ih small{color:var(--mute);text-transform:capitalize}
+.itabs{display:flex;position:sticky;top:0;z-index:3;background:var(--p1);border-bottom:1px solid var(--line);padding:0 8px}.itabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--mute);font-weight:600;font-size:13px}.itabs button.on{color:var(--ink);border-bottom-color:var(--acc)}#insp details[hidden]{display:none}
 #insp details{border-top:1px solid var(--line);padding:4px 12px 10px}
 #insp summary{cursor:pointer;font-weight:600;padding:8px 0;font-size:13px}
 .f{display:grid;grid-template-columns:96px minmax(0,1fr) 44px 30px;align-items:center;gap:6px;margin:4px 0;font-size:12px}
@@ -326,6 +328,7 @@ h4{margin:14px 0 8px;font-size:12px;color:var(--mute);font-weight:600}
 .clip em{position:absolute;bottom:3px;width:7px;height:7px;background:#ffd166;transform:translateX(-3px) rotate(45deg);pointer-events:none}
 .clip u{position:absolute;top:0;width:0;height:0;border:9px solid transparent;pointer-events:none}
 .clip u.ti{left:0;border-left-color:#fff9;border-top-color:#fff9}.clip u.to{right:0;border-right-color:#fff9;border-top-color:#fff9}
+#tl{position:relative}.menu{position:absolute;top:44px;z-index:40;display:none;flex-direction:column;gap:2px;background:var(--p2);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:210px;box-shadow:0 12px 30px #000a}.menu.on{display:flex}.menu button{text-align:left;width:100%;background:none;border-color:transparent}.menu button:hover{background:var(--p3)}.menu button.pri{background:#2a1a16;color:var(--acc);border-color:transparent}#tbTools.on{color:var(--acc)}
 #head{position:absolute;top:0;bottom:0;width:2px;background:var(--acc);z-index:9;pointer-events:none}
 #head::before{content:"";position:absolute;top:0;left:-6px;border:7px solid transparent;border-top:10px solid var(--acc)}
 .mk{position:absolute;top:0;bottom:0;width:1px;background:#ffd16655;pointer-events:none;z-index:1}
@@ -337,7 +340,7 @@ h4{margin:14px 0 8px;font-size:12px;color:var(--mute);font-weight:600}
 </div>
 
 <nav id="bnav">
-  <button data-sheet="media">Media</button><button data-sheet="tpl">Templates</button><button data-sheet="mg">Graphics</button><button data-sheet="text">Text</button><button data-sheet="cap">Captions</button><button data-sheet="fx">Effects</button><button data-sheet="trn">Transitions</button><button data-sheet="audio">Audio</button><button data-sheet="chap">Chapters</button><button data-sheet="insp" id="nEdit">Edit</button>
+  <button data-sheet="import">Import</button><button data-sheet="create">Create</button><button data-sheet="style">Style</button><button data-sheet="audio">Audio</button><button data-sheet="insp" id="nEdit">Edit</button>
 </nav>
 
 <style>
@@ -346,6 +349,7 @@ h4{margin:14px 0 8px;font-size:12px;color:var(--mute);font-weight:600}
 #mbox{background:var(--p1);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(460px,100%);max-height:88dvh;overflow:auto}
 #mbox h3{margin:0 0 12px;font:700 20px "Space Grotesk",sans-serif}
 #mbox label.r{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0}
+.xtabs{display:flex;gap:4px;margin:-4px 0 12px;border-bottom:1px solid var(--line)}.xtabs button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--mute);font-weight:600}.xtabs button.on{color:var(--ink);border-bottom-color:var(--acc)}.xp[hidden]{display:none}
 #mbox .note{color:var(--mute);font-size:12.5px}
 #mbox .btns{justify-content:flex-end}
 .bar{height:8px;background:var(--p3);border-radius:9px;overflow:hidden;margin:12px 0}.bar i{display:block;height:100%;width:0;background:var(--acc)}
@@ -358,6 +362,7 @@ kbd{background:var(--p3);border:1px solid var(--line);border-radius:4px;padding:
 </style>
 <div id="modal"><div id="mbox"></div></div>
 <div id="toast"></div>
+<div id="xHold" hidden></div>
 <div id="media-host"></div>
 <input type="file" id="file" multiple accept="video/*,audio/*,image/*" hidden>
 <input type="file" id="projIn" accept=".json,application/json" hidden>
@@ -879,7 +884,7 @@ function renderInspector(){
   const opt=(k,l,os,n)=>`<label class="f"><span>${l}</span><select data-k="${k}"${n?' data-num="1"':''}>${os.map(([v,t])=>`<option value="${v}"${String(getp(c,k))===String(v)?' selected':''}>${t}</option>`).join('')}</select></label>`;
   const col=(k,l)=>`<label class="f"><span>${l}</span><input type="color" data-k="${k}" value="${getp(c,k)}"></label>`;
   const chk=(k,l)=>`<label class="f"><span>${l}</span><input type="checkbox" data-k="${k}"${getp(c,k)?' checked':''}></label>`;
-  const sec=(t,b,o=1)=>`<details${o?' open':''}><summary>${t}</summary>${b}</details>`;
+  const sec=(t,b,o=1)=>`<details data-g="${IG[t]||'effects'}"${o?' open':''}><summary>${t}</summary>${b}</details>`;
   const vis=c.kind!=='audio',med=c.kind==='video'||c.kind==='audio'||c.kind==='multicam',pic=c.kind==='video'||c.kind==='image'||c.kind==='multicam';
   let h=`<div class="ih"><b>${esc(clipName(c))}</b><small>${c.kind==='slot'?'template slot':c.kind}</small></div>`;
   h+=sec('Clip',num('start','Start (s)',0,.01)+num('dur','Duration (s)',.1,.01)+(med?opt('speed','Speed',[[.25,'0.25×'],[.5,'0.5× slow-mo'],[.75,'0.75×'],[1,'1× normal'],[1.25,'1.25×'],[1.5,'1.5×'],[2,'2×'],[3,'3×'],[4,'4×']],1):'')+(c.kind==='video'?opt('ramp','Speed ramp',[['none','None'],['slowmid','Slow-mo middle'],['fastmid','Fast middle'],['easein','Slow → fast'],['easeout','Fast → slow'],['hero','Hero: fast–slow–fast']])+chk('rev','Reverse'):'')+(pic?opt('fit','Framing',[['cover','Fill frame'],['contain','Fit inside'],['blurfill','Fit + blurred background']]):'')+(pic||c.kind==='slot'?`<div class="btns"><button class="pri" data-act="replace">${c.kind==='slot'?'Fill with my media':'Replace media'}</button></div>`:''));
@@ -903,8 +908,11 @@ function renderInspector(){
   if(vis)h+=sec('Transitions',opt('tin.type','In',TRN)+rng('tin.d','In length',.1,2,.05)+opt('tout.type','Out',TRN)+rng('tout.d','Out length',.1,2,.05));
   if(med)h+=sec('Audio',rng('vol','Volume',0,2,.01)+rng('fadeIn','Fade in (s)',0,5,.1)+rng('fadeOut','Fade out (s)',0,5,.1)+chk('mute','Mute clip')+`<div class="looks" style="margin-top:8px">${Object.keys(EQP).map(k=>`<button data-eq="${k}">${EQP[k][0]}</button>`).join('')}</div>`+rng('eq.lo','Bass (dB)',-24,24,1)+rng('eq.mid','Mids (dB)',-24,24,1)+rng('eq.hi','Treble (dB)',-24,24,1)+chk('clean.hum','Remove mains hum')+chk('clean.hz60','Hum is 60 Hz')+chk('clean.hiss','Reduce hiss')+chk('clean.low','Cut rumble / wind'));
   h+=`<div class="btns"><button data-act="split">Split</button><button data-act="dup">Duplicate</button>${c.kind==='video'?'<button data-act="freeze">Freeze frame</button>':''}<button data-act="copys">Copy style</button><button data-act="pastes"${styleClip?'':' disabled'}>Paste style</button><button class="danger" data-act="del">Delete</button></div>`;
-  el.innerHTML=h;updKf();
+  el.innerHTML=h;groupInsp(el);updKf();
 }
+const IG={'Clip':'basics','Motion graphic':'basics','Text':'basics','Fill colours':'basics','Shape':'basics','Compound clip':'basics','Transform & keyframes':'basics','Keyframe easing':'basics','Colour & effects':'colour','Colour wheels':'colour','Audio':'audio'};
+let inspTab='basics';const ITN={basics:'Basics',colour:'Colour',effects:'Effects',audio:'Audio'};
+function groupInsp(el){const ds=[...el.querySelectorAll(':scope > details')],present=new Set(ds.map(d=>d.dataset.g||'basics')),order=['basics','colour','effects','audio'].filter(g=>present.has(g));if(!order.includes(inspTab))inspTab=order[0];ds.forEach(d=>{d.hidden=(d.dataset.g||'basics')!==inspTab});if(order.length<2)return;const bar=document.createElement('div');bar.className='itabs';bar.innerHTML=order.map(g=>`<button data-itab="${g}" class="${g===inspTab?'on':''}">${ITN[g]}</button>`).join('');const ih=el.querySelector('.ih');ih?ih.after(bar):el.prepend(bar)}
 function updKf(){const c=selC();if(!c)return;const lt=clamp(T-c.start,0,c.dur);$$('#insp .kf').forEach(b=>{const a=c.kf[b.dataset.kf]||[];b.classList.toggle('has',a.length>0);b.classList.toggle('on',a.some(q=>Math.abs(q.t-lt)<.5/P.fps))});if(!playing)$$('#insp input[type=range]').forEach(r=>{const k=r.dataset.k;if(KFP.includes(k)&&c.kf[k]&&c.kf[k].length&&document.activeElement!==r){const v=kv(c,k,lt);r.value=v;r.nextElementSibling.textContent=vOut(v)}})}
 const insp=$('#insp');
 insp.addEventListener('pointerdown',()=>commitSoft(),true);insp.addEventListener('focusin',()=>commitSoft());
@@ -926,6 +934,7 @@ insp.addEventListener('input',e=>{
 });
 insp.addEventListener('change',e=>{if(e.target.matches('select'))renderTL()});
 insp.addEventListener('click',e=>{
+  const it=e.target.closest('[data-itab]');if(it){inspTab=it.dataset.itab;renderInspector();insp.scrollTop=0;$('#right').scrollTop=0;return}
   const c=selC();if(!c)return;const b=e.target.closest('button');if(!b)return;
   if(b.dataset.kf){commit();toggleKf(c,b.dataset.kf);renderInspector();renderTL();save();return}
   if(b.dataset.look){commit();c.fx={...FX0,...LOOKS[b.dataset.look]};renderInspector();queueRender();save();return}
@@ -953,10 +962,14 @@ insp.addEventListener('click',e=>{
 });
 
 /* ---------- side panels ---------- */
-function setTab(t){$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$$('.pane').forEach(p=>p.classList.toggle('on',p.dataset.p===t));const nm={chap:'Chapters',media:'Media',tpl:'Templates',mg:'Motion graphics',text:'Text & graphics',cap:'Captions',fx:'Effects',trn:'Transitions',audio:'Audio'};$('#sheetTitle').textContent=nm[t]||''}
+const GROUPS={import:{n:'Import',p:[['media','Media']]},create:{n:'Create',p:[['tpl','Templates'],['mg','Graphics'],['text','Text'],['cap','Captions']]},style:{n:'Style',p:[['fx','Looks & effects'],['trn','Transitions']]},audio:{n:'Audio',p:[['audio','Audio']]}};
+const lastPane={import:'media',create:'tpl',style:'fx',audio:'audio'};
+const groupOf=t=>GROUPS[t]?t:Object.keys(GROUPS).find(g=>GROUPS[g].p.some(x=>x[0]===t))||'import';
+function setTab(t){const g=groupOf(t),pane=GROUPS[t]?lastPane[g]:t;lastPane[g]=pane;$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===g));$$('.pane').forEach(x=>x.classList.toggle('on',x.dataset.p===pane));const sub=GROUPS[g].p,st=$('#subtabs');st.innerHTML=sub.length>1?sub.map(([k,n])=>`<button data-sub="${k}" class="${k===pane?'on':''}">${n}</button>`).join(''):'';st.hidden=sub.length<2;$('#sheetTitle').textContent=GROUPS[g].n}
+$('#subtabs').addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(b)setTab(b.dataset.sub)});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab)});
 const mobile=()=>matchMedia('(max-width:899px)').matches;
-function openSheet(t){if(t==='insp'){$('#left').classList.remove('open');$('#right').classList.add('open')}else{setTab(t);if(mobile()){$('#right').classList.remove('open');$('#left').classList.add('open')}}$$('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.sheet===t&&mobile()))}
+function openSheet(t){if(t==='insp'){$('#left').classList.remove('open');$('#right').classList.add('open')}else{setTab(t);if(mobile()){$('#right').classList.remove('open');$('#left').classList.add('open')}}$$('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.sheet===(t==='insp'?t:groupOf(t))&&mobile()))}
 function closeSheets(){$('#left').classList.remove('open');$('#right').classList.remove('open');$$('#bnav button').forEach(b=>b.classList.remove('on'))}
 $('#bnav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.sheet,isOpen=b.classList.contains('on');if(isOpen)closeSheets();else openSheet(t)});
 $$('[data-close]').forEach(b=>b.onclick=closeSheets);
@@ -1368,8 +1381,9 @@ $('#bNormAll').onclick=async()=>{const cs=P.clips.filter(c=>(c.kind==='video'||c
 function saveThumb(){const s=safe,c=sel,sc=prevScale;safe=false;sel=null;sizeCanvas(1);render();const w=P.w>=P.h?1280:1080,h=Math.round(w*P.h/P.w),k=document.createElement('canvas');k.width=w;k.height=h;k.getContext('2d').drawImage(cv,0,0,w,h);safe=s;sel=c;sizeCanvas(sc);queueRender();k.toBlob(b=>{if(b)saveFile((P.name||'lumenworks').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')+'-thumbnail.png',b)},'image/png')}
 
 /* ---------- modal / export ---------- */
-function modal(h){$('#mbox').innerHTML=h;$('#modal').classList.add('on')}
-function closeModal(){if(exporting)return;$('#modal').classList.remove('on')}
+function holdBack(){['chapSec','subSec'].forEach(id=>{const n=document.getElementById(id);if(n&&n.parentElement!==$('#xHold'))$('#xHold').appendChild(n)})}
+function modal(h){holdBack();$('#mbox').innerHTML=h;$('#modal').classList.add('on')}
+function closeModal(){if(exporting)return;$('#modal').classList.remove('on');holdBack()}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.dataset.act==='close')closeModal()});
 let DL=null;(async()=>{try{if(window.claude&&window.claude.use)DL=await window.claude.use('downloads')}catch(e){}})();
 const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -1389,9 +1403,12 @@ async function saveFile(name,blob){
 const pickMime=()=>['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
 let rec=null,chunks=[],exMime='',exBlob=null,exStart=0,exEnd=0;
 const hasIO=()=>P.inP!=null&&P.outP!=null&&P.outP-P.inP>.1;
-function openExport(){
+function openExport(tab){
   pause();const mt=pickMime();
-  modal(`<h3>Export video</h3>
+  modal(`<h3 style="display:flex;justify-content:space-between;align-items:center">Export<button class="ib" data-act="close" aria-label="Close">✕</button></h3>
+  <div class="xtabs"><button data-x="video" class="on">Video</button><button data-x="chap">Chapters</button><button data-x="sub">Subtitles</button></div>
+  <div id="xChap" class="xp" hidden></div><div id="xSub" class="xp" hidden></div>
+  <div id="xVideo" class="xp">
   <label class="r">Resolution <select id="exres">${P.w>=P.h&&P.w<=1920?`<option value="2">${P.w*2}×${P.h*2} (4K · slow, desktop)</option>`:''}<option value="1" selected>${P.w}×${P.h} (project size)</option><option value=".667">${Math.round(P.w*.667)}×${Math.round(P.h*.667)} (720p)</option><option value=".5">${P.w/2}×${P.h/2} (quick)</option></select></label>
   <label class="r">Quality <select id="exq"><option value="14000000">High</option><option value="7000000" selected>Standard</option><option value="3000000">Small file</option></select></label>
   <label class="r">Frame rate <select id="exfps">${[24,25,30,50,60].map(f=>`<option${f===(P.fps||30)?' selected':''}>${f}</option>`).join('')}</select></label>
@@ -1399,7 +1416,10 @@ function openExport(){
   <p class="note">Length ${fmt(total())}. Export runs in real time, so keep this tab open and on screen. Format: <b>${mt?(mt.startsWith('video/mp4')?'MP4':'WebM'):'not supported in this browser'}</b>.${Object.keys(media).length?'':' Your timeline has no media yet, so empty slots export as colour.'}</p>
   <div class="bar"><i id="exbar"></i></div><div id="exout"></div>
   <div class="btns" style="justify-content:flex-start"><button id="exthumb">Save thumbnail of this frame (${P.w>=P.h?'1280×720':'1080 wide'} PNG)</button></div>
-  <div class="btns" id="exbtns"><button data-act="close">Close</button><button class="pri" id="exgo"${mt?'':' disabled'}>Start export</button></div>`);
+  <div class="btns" id="exbtns"><button data-act="close">Close</button><button class="pri" id="exgo"${mt?'':' disabled'}>Start export</button></div></div>`);
+  $('#xChap').appendChild($('#chapSec'));$('#xSub').appendChild($('#subSec'));renderChap();
+  $$('.xtabs button').forEach(b=>b.onclick=()=>{if(exporting)return;$$('.xtabs button').forEach(x=>x.classList.toggle('on',x===b));$$('.xp').forEach(x=>x.hidden=true);$({video:'#xVideo',chap:'#xChap',sub:'#xSub'}[b.dataset.x]).hidden=false});
+  if(tab)$(`.xtabs [data-x="${tab}"]`).click();
   $('#exgo').onclick=startExport;$('#exthumb').onclick=saveThumb;
 }
 async function startExport(){
@@ -1422,7 +1442,12 @@ function onExported(){
 /* ---------- wiring ---------- */
 $('#bUndo').innerHTML=ic('undo');$('#bRedo').innerHTML=ic('redo');$('#bStart').innerHTML=ic('start');$('#bEnd').innerHTML=ic('end');$('#bBack').innerHTML=ic('back');$('#bFwd').innerHTML=ic('fwd');$('#bSafe').innerHTML=ic('safe');$('#bLoop').innerHTML=ic('loop');$('#bSnap').innerHTML=ic('cam');$('#bScope').innerHTML=ic('scope');setPlayIcon();
 const TB=[['cut','Split at playhead (S)',split],['trash','Delete (Del)',()=>del(false)],['ripple','Ripple delete — close the gap (Shift+Del)',()=>del(true)],['copy','Duplicate (D)',dup],'|',['magnet','Snapping on/off',()=>{magnet=!magnet;$('#tbMag').classList.toggle('on',magnet);toast('Snapping '+(magnet?'on':'off'))},'tbMag'],['flag','Add marker (M)',addMarker],'|',['zout','Zoom out (−)',()=>zoom(1/1.3)],['zin','Zoom in (+)',()=>zoom(1.3)],['fit','Fit timeline',fitZoom],'|'];
-$('#tbar').innerHTML=TB.map((b,i)=>b==='|'?'<span class="sep"></span>':`<button class="ib${b[3]==='tbMag'?' on':''}" ${b[3]?`id="${b[3]}"`:''} data-tb="${i}" title="${b[1]}" aria-label="${b[1]}">${ic(b[0])}</button>`).join('')+`<button class="txt" id="tbAddV">+ Video track</button><button class="txt" id="tbAddA">+ Audio track</button><button class="txt" id="tbColor">+ Colour matte</button><span class="sep"></span><button class="txt" id="tbRoll" title="Roll: drag the edge between two touching clips to move the cut (or Ctrl+drag an edge)">Roll</button><button class="txt" id="tbNest" title="Group the selected clips into one compound clip (Ctrl+G)">Compound</button><button class="txt" id="tbGaps" title="Close gaps on the selected clip's track (or all tracks)">Close gaps</button><button class="txt" id="tbRip" title="Ripple trim: trimming a clip's end moves the clips after it">Ripple</button><button class="txt" id="tbSlip" title="Slip: drag a clip to change which part of the source plays (or hold Alt)">Slip</button><button class="txt" id="tbFwd" title="Select every clip after the playhead">Select →</button><button class="txt" id="tbCam" title="Turn selected video clips into one multicam clip">Multicam</button><button class="txt" id="tbIn" title="Set in point (I)">In</button><button class="txt" id="tbOut" title="Set out point (O)">Out</button><button class="txt" id="tbIO" title="Clear in and out">Clear in/out</button>`;
+$('#tbar').innerHTML=TB.map((b,i)=>b==='|'?'<span class="sep"></span>':`<button class="ib${b[3]==='tbMag'?' on':''}" ${b[3]?`id="${b[3]}"`:''} data-tb="${i}" title="${b[1]}" aria-label="${b[1]}">${ic(b[0])}</button>`).join('')+`<button class="txt" id="tbTools" aria-haspopup="true">Tools ▾</button><button class="txt" id="tbAdd" aria-haspopup="true">+ Add ▾</button>`;
+$('#tl').insertAdjacentHTML('beforeend','<div class="menu" id="mTools">'+'<button class="txt" id="tbRoll" title="Roll: drag the edge between two touching clips to move the cut (or Ctrl+drag an edge)">Roll</button><button class="txt" id="tbNest" title="Group the selected clips into one compound clip (Ctrl+G)">Compound</button><button class="txt" id="tbGaps" title="Close gaps on the selected clip\'s track (or all tracks)">Close gaps</button><button class="txt" id="tbRip" title="Ripple trim: trimming a clip\'s end moves the clips after it">Ripple</button><button class="txt" id="tbSlip" title="Slip: drag a clip to change which part of the source plays (or hold Alt)">Slip</button><button class="txt" id="tbFwd" title="Select every clip after the playhead">Select →</button><button class="txt" id="tbCam" title="Turn selected video clips into one multicam clip">Multicam</button><button class="txt" id="tbIn" title="Set in point (I)">In</button><button class="txt" id="tbOut" title="Set out point (O)">Out</button><button class="txt" id="tbIO" title="Clear in and out">Clear in/out</button>'+'</div><div class="menu" id="mAdd">'+'<button class="txt" id="tbAddV">+ Video track</button><button class="txt" id="tbAddA">+ Audio track</button><button class="txt" id="tbColor">+ Colour matte</button>'+'</div>');
+function openMenu(id,btn){const m=$(id),on=!m.classList.contains('on');$$('.menu').forEach(x=>x.classList.remove('on'));if(!on)return;m.classList.add('on');const tl=$('#tl').getBoundingClientRect(),br=btn.getBoundingClientRect();m.style.left=Math.max(6,Math.min(br.left-tl.left,tl.width-m.offsetWidth-6))+'px'}
+$('#tbTools').onclick=e=>{e.stopPropagation();openMenu('#mTools',e.currentTarget)};$('#tbAdd').onclick=e=>{e.stopPropagation();openMenu('#mAdd',e.currentTarget)};
+document.addEventListener('click',e=>{if(!e.target.closest('.menu'))$$('.menu').forEach(x=>x.classList.remove('on'))});
+$('#tl').addEventListener('click',e=>{if(e.target.closest('.menu button'))setTimeout(()=>{$$('.menu').forEach(x=>x.classList.remove('on'));$('#tbTools').classList.toggle('on',!!(rippleMode||slipMode||rollMode));$('#tbTools').textContent=(rippleMode||slipMode||rollMode)?'Tools • '+[rippleMode&&'Ripple',slipMode&&'Slip',rollMode&&'Roll'].filter(Boolean).join(', ')+' ▾':'Tools ▾'},0)});
 $('#tbar').addEventListener('click',e=>{const b=e.target.closest('[data-tb]');if(b)TB[+b.dataset.tb][2]()});
 $('#tbFwd').onclick=selForward;$('#tbNest').onclick=compound;
 $('#tbRoll').onclick=()=>{rollMode=!rollMode;$('#tbRoll').classList.toggle('pri',rollMode);toast('Roll '+(rollMode?'on · drag the edge between two clips':'off'))};$('#tbGaps').onclick=closeGaps;
@@ -1437,7 +1462,7 @@ $('#bPlay').onclick=play;$('#bStart').onclick=()=>setT(0);$('#bEnd').onclick=()=
 $('#bSafe').onclick=()=>{safe=!safe;$('#bSafe').classList.toggle('on',safe);queueRender()};
 $('#bLoop').onclick=()=>{loop=!loop;$('#bLoop').classList.toggle('on',loop)};
 $('#bSnap').onclick=()=>{const s=safe,c=sel,sc=prevScale;safe=false;sel=null;sizeCanvas(1);render();cv.toBlob(b=>{safe=s;sel=c;sizeCanvas(sc);queueRender();if(b)saveFile('frame-'+fmt(T).replace(/[:.]/g,'-')+'.png',b)},'image/png')};
-$('#bUndo').onclick=undo;$('#bRedo').onclick=redo;$('#bExport').onclick=openExport;
+$('#bUndo').onclick=undo;$('#bRedo').onclick=redo;$('#bExport').onclick=()=>openExport();
 $('#bImport').onclick=$('#bImport2').onclick=()=>{replaceMode=false;$('#file').click()};
 $('#bCancelRep').onclick=()=>{replaceMode=false;renderBin()};
 $('#bFill').onclick=fillAll;
